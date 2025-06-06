@@ -12,7 +12,7 @@
 If you don't see this icon, start docker from the windows start menu.  
 ![image](https://github.com/user-attachments/assets/974909c8-012c-4636-be6c-98ecfd531ff1)
 
-If you've already started docker desktop, you should see the docker desktop icon in your system try.  
+If you've already started docker desktop, you should see the docker desktop icon in your system tray.  
 ![image](https://github.com/user-attachments/assets/99365fc3-cf02-42c3-bd74-9412827cec19)
 
 Open up the docker desktop interface, in the bottom left corner docker should tell you if the engine is running.  
@@ -64,9 +64,8 @@ The easiest way to start the dto-django docker service through PyCharm Pro for d
 - Access Django shell and management commands
 - View logs in PyCharm console
 
-### configuration Steps
+### Configuration Steps
 
-The easyist way to start the dto-django docker service through Pycharm Pro (this doesn't work in the community version) for development and loading data is to create a Django Run/Debug Configuration.  
 ![image](https://github.com/user-attachments/assets/39137bec-e826-4a3b-a841-430ef1dbbfb6)
 
 To do this, click the three ellipse button and select edit under configuration.  
@@ -80,7 +79,7 @@ Give the run configuration a meaningful name so you will know if you are working
 Select the "Remote Python" interpreter configured earlier using the respective (dto-local) and (dto-remote) for the Django server you're creating.  
 ![image](https://github.com/user-attachments/assets/aaa4bd4d-ae3d-454a-89f9-670d9507072f)
 
-The required postgres and django enviornment variables were set when creating the interpreter, The enviornment variables for the run/debug configuration only have to tell the server what django configuration to use. The configurations are setup to override debugging variables and set proxy urls depending on the server running Django.  
+The required postgres and django environment variables were set when creating the interpreter, The environment variables for the run/debug configuration only have to tell the server what django configuration to use. The configurations are setup to override debugging variables and set proxy urls depending on the server running Django.  
 ![image](https://github.com/user-attachments/assets/5df92529-16cc-48aa-96e7-85c4defdbd79)
 
 ### Running the configuration.
@@ -95,3 +94,37 @@ This will give you access to the running service where you can activate the term
 ![image](https://github.com/user-attachments/assets/578dc425-ef9e-4252-962a-42ccd7283e77)
 
 Clicking the "Terminal" button opens the command line and you're ready to load data (see [Data Loading Guide](./Data-Loading))
+
+## Verifying Setup
+
+Once configured correctly, you should see:
+- ✅ Green dot next to interpreter in PyCharm settings
+- ✅ "Docker Compose: dto-local" (or dto-remote) shown as interpreter
+- ✅ No error messages in PyCharm Event Log
+
+### Common Terminal Commands
+Once in the container terminal:
+```bash
+
+# Run migrations, this will have to be done on your local server the first time starting the application
+python manage.py migrate
+
+# Enter Django shell, the shell is where you can run Django enabled scripts that interact with the database
+python manage.py shell
+```
+
+## Troubleshooting
+
+### Docker Connection Issues
+- If PyCharm can't connect to Docker, restart Docker Desktop
+- On Windows, ensure Docker is using WSL2 backend
+- Check Windows Firewall isn't blocking Docker
+
+### Environment Variable Issues
+- If services fail to start, double-check all variables are set
+- Ensure no quotes around values in the environment string
+- Check PostgreSQL connection variables match your docker-compose file
+
+### Port Conflicts
+- If port 8000 is already in use, stop other Django servers
+- Check for other containers using: `docker ps`
