@@ -1,6 +1,6 @@
 # Data Loading Guide
 
-This guide explains how to load initial data into the DTO Viewer database, including species thermal ranges, MPA polygons, and GLORYS12V1 temperature timeseries data.
+This guide explains how to load initial data into the DTO Viewer database, including species thermal ranges, MPA polygons, and GLORYS12V1 temperature timeseries data. If you haven't already configured your Docker/Pycharm setup, please see the [Pycharm Setup](./Pycharm-Setup) guide.
 
 ## Overview
 
