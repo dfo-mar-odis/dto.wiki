@@ -413,3 +413,10 @@ LOGGING = {
 - [GeoServer User Manual](https://docs.geoserver.org/)
 - [PostGIS Documentation](https://postgis.net/documentation/)
 - [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
+
+## Development Credits
+
+This application was developed by Patrick Upson/ODIS with architectural design 
+and implementation assistance from Claude (Anthropic). The modular JavaScript 
+architecture, API design, and documentation structure were developed through 
+collaborative sessions in December 2024.
