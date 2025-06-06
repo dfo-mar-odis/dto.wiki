@@ -41,15 +41,30 @@ Before loading data:
 
 The easiest way to load all data is using the main setup script:
 
-```bash
-# Enter the Django shell
-docker-compose exec web python manage.py shell
+Is to start up the docker containers (see [Run Configuration](./Pycharm-Setup#running-the-configuration)) and then access the Django Shell through the Pycharm Pro Terminal.  
+![image](https://github.com/user-attachments/assets/14e488ec-0bdf-42be-89ee-f68fa2a9623f)
 
-# Run the setup script
-exec(open('scripts/setup_init.py').read())
+1. If this is the first time running the DTO Viewer application run migrations, otherwise skip to the next step:
+```bash
+python manage.py migrate
 ```
 
-This will automatically run all three loading scripts in the correct order.
+2. Start the Django shell
+```bash
+python manage.py shell
+```
+
+3. Import the setup_init module
+```python
+from scripts import setup_init
+```
+
+4. Run the setup function
+```python
+setup_init.setup()
+```
+
+This will run all three loading scripts in the correct order.
 
 ## Step-by-Step Data Loading
 
@@ -57,12 +72,15 @@ This will automatically run all three loading scripts in the correct order.
 
 The species thermal range data comes from Lewis et al. (2023) and defines temperature and depth ranges for various marine species.
 
-```python
+```bash
 # Enter Django shell
-docker-compose exec web python manage.py shell
+python manage.py shell
+```
 
+```python
 # Load species data
-exec(open('scripts/load_species.py').read())
+from scripts import load_species
+load_species.load_species()
 ```
 
 **Data source**: `scripts/data/species_range.csv`
@@ -77,9 +95,15 @@ exec(open('scripts/load_species.py').read())
 
 Load the Marine Protected Area boundaries from government shapefiles.
 
+```bash
+# Enter Django shell
+python manage.py shell
+```
+
 ```python
-# In Django shell
-exec(open('scripts/load_polygons.py').read())
+# Load species data
+from scripts import load_polygons
+load_polygons.load_mpas()
 ```
 
 **Data source**: `scripts/data/MPA_Polygons/` directory
@@ -96,9 +120,15 @@ exec(open('scripts/load_polygons.py').read())
 
 Load GLORYS12V1 ocean model temperature data for each MPA.
 
+```bash
+# Enter Django shell
+python manage.py shell
+```
+
 ```python
-# In Django shell
-exec(open('scripts/load_timeseries.py').read())
+# Load species data
+from scripts import load_polygons
+load_timeseries.load_mpas()
 ```
 
 **Data source**: `scripts/data/GLORYS/` directory
