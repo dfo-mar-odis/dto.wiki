@@ -33,7 +33,7 @@ The project includes three Docker Compose configurations:
 |------|---------|-------------|
 | `docker-compose.yml` | Production webserver | Loading data to production DB |
 | `docker-compose-local.yml` | Local development | Testing and development |
-| `docker-compose-[third].yml` | [Describe the third one] | [When to use it] |
+| `docker-compose-remote.yml` | Local development using remote database | Used for Loading and testing the remote database |
 
 ⚠️ **Warning**: Never modify `docker-compose.yml` - it's for production use only.
 
@@ -72,9 +72,10 @@ See [Run Configuration Guide](./Pycharm-Setup) for instructions on:
 ## Loading Initial Data
 
 See [Data Loading Guide](./Data-Loading) for instructions on:
-- Loading GLORYS12V1 temperature data
 - Importing MPA polygons
+- Loading GLORYS12V1 temperature data
 - Setting up species thermal data
+- Loading Observation data
 
 ## Troubleshooting
 
