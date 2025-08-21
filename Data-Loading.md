@@ -17,54 +17,52 @@ scripts/
 │   ├── GLORYS/              # Temperature timeseries CSV files
 │   │   ├── [bottom average files]
 │   │   └── [depth-specific files]
+│   ├── MPA_Observations/    # Observation data
 │   ├── MPA_Polygons/        # Shapefiles for MPA boundaries
 │   │   ├── *.shp
 │   │   ├── *.shx
 │   │   ├── *.dbf
 │   │   └── *.prj
+│   ├── Onset_of_Spring/     # Sea Surface Data
 │   └── species_range.csv    # Species thermal tolerance data
-├── setup_init.py            # Main initialization script
+├── GLORYS_pipeline.R        # R script to generate GLORYS CSV files
+├── load_mpa_shapes.py       # MPA polygon loader
 ├── load_species.py          # Species data loader
-├── load_polygons.py         # MPA polygon loader
+├── load_observations.py     # loads observation data
 ├── load_timeseries.py       # Temperature data loader
-└── GLORYS_pipeline.R        # R script to generate GLORYS CSV files
+└── setup_init.py            # Main initialization script
 ```
 
 ## Prerequisites
 
 Before loading data:
 1. Ensure your Docker containers are running
+  * docker-compose-local.yml for loading a local test database
+  * docker-compose-remote.yml for loading the remote production database, this will require environment variables with the remote DB details
 2. Verify database connectivity
 3. Check that all data files are present in `scripts/data/`
 
 ## Quick Start
 
-The easiest way to load all data is using the main setup script:
+The easiest way to load all data is using the custom DTO load_db management function:
 
-Is to start up the docker containers (see [Run Configuration](./Pycharm-Setup#running-the-configuration)) and then access the Django Shell through the Pycharm Pro Terminal.  
-![image](https://github.com/user-attachments/assets/14e488ec-0bdf-42be-89ee-f68fa2a9623f)
+Start up the docker containers (see [Run Configuration](./Pycharm-Setup#running-the-configuration)) and then access the Django Shell through the Pycharm Pro Terminal.  
+<img width="1818" height="535" alt="image" src="https://github.com/user-attachments/assets/abd31271-22ab-42b1-9fc2-a636400335d7" />
 
 1. If this is the first time running the DTO Viewer application run migrations, otherwise skip to the next step:
 ```bash
 python manage.py migrate
 ```
 
-2. Start the Django shell
+2. **Danger:** The database can be completely loaded from scratch by flushing it. This doesn't have to be done for an initial load, but it may be useful if the database enters a state that requires a complete refresh.
 ```bash
-python manage.py shell
+python manage.py flush
 ```
 
-3. Import the setup_init module
+3. Run the load_db command. This will run the scripts/setup_init.py setup() function that pushes data to the database in the expected order. The functions in the setup() function can be manually run from the Django Shell if necessary and will save time in the event just a portion of the process needs to be re-run.
 ```python
-from scripts import setup_init
+python manage.py load_db
 ```
-
-4. Run the setup function
-```python
-setup_init.setup()
-```
-
-This will run all three loading scripts in the correct order.
 
 ## Step-by-Step Data Loading
 
@@ -142,6 +140,32 @@ load_timeseries.load_mpas()
 **Data types available**:
 - Bottom average temperatures
 - Temperature at specific depths
+
+### 4. Loading Observation Data
+
+Load available observations
+
+```bash
+# Enter Django shell
+python manage.py shell
+```
+
+```python
+# Load species data
+from scripts import load_observations
+load_observations.load_mpas()
+```
+
+**Data source**: `scripts/data/MPA_Observations/` directory
+
+**What it does**:
+- Loads bottom average temperature observation data
+- Loads depth-specific temperatures collected from physical instruments
+- Links observation data to MPA polygons and timeseries
+- Creates observation indices for efficient retrieval
+
+**Data types available**:
+- Daily averaged observation data
 
 ## Generating GLORYS Data
 
