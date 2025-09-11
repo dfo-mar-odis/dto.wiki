@@ -7,32 +7,35 @@ This document provides an overview of the DTO Viewer's technical architecture, i
 The DTO Viewer is a Django-based web application that visualizes marine temperature data and species thermal emergence patterns. It combines geospatial data processing, time-series analysis, and interactive web mapping.
 
 ```mermaid
-graph TB
-    subgraph "Client Layer"
-        Browser[Web Browser]
+graph LR
+    subgraph Browser[Client Web Browser]
+        VueJS[Vue JS]
         Leaflet[Leaflet.js Maps]
         Bootstrap[Bootstrap UI]
     end
     
-    subgraph "Application Layer"
-        Django[Django Server]
-        GeoServer[GeoServer]
-        Static[Static Files]
+    subgraph Docker[Docker Container]
+        subgraph Webserver[Web server]
+           Gunicorn
+        end
+        subgraph Django[Django]
+           Python
+           DjangoShell[Django Shell]
+        end
+        subgraph Nginx[Nginx Server]
+           Static[Static Files]
+        end
     end
-    
-    subgraph "Data Layer"
+    subgraph "Backend"
         PostGIS[(PostGIS Database)]
-        NetCDF[NetCDF Files]
-        CSV[CSV Data]
+        CSV --> DjangoShell--> |Loads|PostGIS
     end
     
-    Browser --> Django
-    Browser --> GeoServer
-    Browser --> Static
-    Leaflet --> GeoServer
-    Django --> PostGIS
-    GeoServer --> PostGIS
-    GeoServer --> NetCDF
+    Browser <--> Nginx
+    Nginx <--> Webserver
+    
+    Webserver <--> Django
+    PostGIS --> Django
 ```
 
 ## Technology Stack
@@ -56,7 +59,7 @@ graph TB
 ### Frontend
 - **Leaflet 1.9**: Interactive map library
 - **Bootstrap 5**: UI framework
-- **jQuery**: DOM manipulation and AJAX
+- **VueJS**: DOM manipulation and AJAX
 - **Chart.js**: Data visualization
 
 ### Infrastructure
