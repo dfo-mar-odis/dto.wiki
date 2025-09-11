@@ -403,9 +403,6 @@ LOGGING = {
 
 ### Technology Upgrades
 - Migrate to Django 5.0 when stable
-- Implement GraphQL API
-- Add Elasticsearch for full-text search
-- Integrate cloud storage (S3/Azure Blob)
 
 ## References
 
