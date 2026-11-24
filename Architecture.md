@@ -13,19 +13,22 @@ graph LR
         Leaflet[Leaflet.js Maps]
         Bootstrap[Bootstrap UI]
     end
-    
-    subgraph Docker[Docker Container]
-        subgraph Webserver[Web server]
-           Gunicorn
-        end
-        subgraph Django[Django]
-           Python
-           DjangoShell[Django Shell]
-        end
-        subgraph Nginx[Nginx Server]
-           Static[Static Files]
+
+    subgraph Linux[Linux Host Machine]
+        subgraph Docker[Docker Container]
+            subgraph Webserver[Web server]
+               Gunicorn
+            end
+            subgraph Django[Django]
+               Python
+               DjangoShell[Django Shell]
+            end
+            subgraph Nginx[Nginx Server]
+               Static[Static Files]
+            end
         end
     end
+
     subgraph "Backend"
         PostGIS[(PostGIS Database)]
         CSV --> DjangoShell--> |Loads|PostGIS
@@ -94,40 +97,172 @@ dto-django/
 
 ```mermaid
 erDiagram
-    Species ||--o{ SpeciesThermalRange : has
-    MPA ||--o{ TemperatureTimeseries : contains
-    MPA ||--o{ SpeciesOccurrence : hosts
-    Species ||--o{ SpeciesOccurrence : found_in
+    TimeseriesVariables ||--o{ Observations : indicator
+    TimeseriesVariables ||--o{ Timeseries : indicator
+    TimeseriesTypes ||--o{ Timeseries : timeseries_type
+    ClimateModels ||--o{ Timeseries : model
+    ClimateModels ||--o{ SpatialRasterSets : model
+    ClimateModels ||--o{ Indicators :  model
+    ColorRamps ||--o{ SpatialRasterSets : color
+    SpatialRasterSets ||--o{ Rasters : spatial_set
+    SpatialRasterSets ||--o{ SpatialReferences : spatial_set
+    Classifications ||--o{ MPAZones : classification
+    MPAZones ||--o{ Timeseries : zone
+    MPAZones ||--o{ Indicators : zone
+    MAPZones ||--o{ IndicatorWeights : zone
+    IndicatorTypes ||--o{ Indicators : type
+    IndicatorTypes ||--o{ IndicatorWeights : type
+    IndicatorCategories ||--o{ IndicatorTypes : category
+    
+    SpeciesStatus ||--o{ Species : status
+    Importantance ||--o{ Species : importance
+    SpeciesGrouping ||--o{ Species : grouping
     
     Species {
-        int id
-        string scientific_name
-        string common_name
-        json metadata
-    }
-    
-    SpeciesThermalRange {
-        int species_id
-        float temp_min
-        float temp_max
-        float depth_min
-        float depth_max
-    }
-    
-    MPA {
-        int id
+        int id pk
         string name
-        geometry polygon
-        float area_km2
+        string scientific_name
+        int grouping
+        int importance
+        float lower_temperature
+        float upper_temperature
+        float lower_depth
+        float upper_depth
     }
     
-    TemperatureTimeseries {
-        int mpa_id
-        date date
-        float temperature
-        float depth
-        string data_source
+    Importance {
+        int id pk
+        string name
     }
+
+    SpeciesGrouping {
+        int id pk
+        string name
+    }
+
+    SpeciesStatus {
+        int id pk
+        string name
+    }
+
+    IndicatorCategories {
+        int id pk
+        string name
+        string description
+    }
+
+    IndicatorTypes {
+        int id pk
+        string name
+        string descritpion
+        int category
+        string unit
+    }
+
+    IndicatorWeights {
+        int id pk
+        int weight
+        int type
+        int zone
+    }
+
+    Indicators {
+        int id pk
+        int zone
+        int year
+        float value
+        int type
+        int model
+    }
+
+    Rasters {
+        int id pk
+        int spatial_set
+        int order
+        string file_name
+        string label
+    }
+
+    SpatialRasterSets {
+        int id pk
+        int model
+        int color
+        string name
+        string description
+        string label
+        string units
+        int precision
+    }
+
+    ColorRamps {
+        int id pk
+        string name
+    }
+
+    SpatialReferences {
+        int id pk
+        int spatial_set
+        string citation
+    }
+
+    ClimateModels {
+        int id pk
+        string name
+        int priority
+    }
+
+    Timeseries {
+        int id pk
+        int model
+        int zone
+        int timeseries_type
+        int indicator
+        date date_time
+        float value
+        int depth
+    }
+
+    TimeseriesTypes {
+        int id pk
+        string name
+        string description
+    }
+
+    TimeseriesVariables {
+        int id pk
+        string name
+    }
+
+    Observations {
+        int id pk
+        int zone
+        int indicators
+        date date_time
+        int depth
+        int count
+        float std
+        float value
+    }
+
+    Classifications {
+        int id pk
+        string name_e
+        string name_f
+        string color
+    }
+
+    MPAZones {
+        int id pk
+        int site_id
+        string name_e
+        string name_f
+        string url_e
+        string url_f
+        int km2
+        blob geom
+        int classification
+    }
+
 ```
 
 ### 3. GeoServer Integration
